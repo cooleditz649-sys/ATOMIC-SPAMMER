@@ -1,0 +1,313 @@
+-- ========================================================
+-- PART 1: Brookhaven Auto Name, Bio & Chat Sender
+-- ========================================================
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
+
+local myRPName = " ATOMIC SPAMMER"
+local myRPBio = "Script Made By ᴇ ʀ ɪ ᴄ ᴅ ᴀ ᴅ ᴅ ʏ "
+local chatMsg = "ATOMIC SPAMMER_ACTIVATED...🚀"
+
+local nameEvent = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eTex1t")
+
+local function getRGBColor()
+    local hue = (tick() % 3) / 3
+    return Color3.fromHSV(hue, 1, 1)
+end
+
+-- Loading chat message
+task.spawn(function()
+    task.wait(0.5)
+    if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+        local generalChannel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+        if generalChannel then
+            generalChannel:SendAsync(chatMsg)
+        end
+    else
+        ReplicatedStorage:WaitForChild("DefaultChatSystemChatEvents"):WaitForChild("SayMessageRequest"):FireServer(chatMsg, "All")
+    end
+end)
+
+-- RP Name and Bio will be set only once
+task.spawn(function()
+    pcall(function()
+        local rgb = getRGBColor()
+        nameEvent:FireServer("RolePlayName", myRPName, rgb)
+        task.wait(0.1)
+        nameEvent:FireServer("RolePlayBio", myRPBio, rgb)
+    end)
+end)
+
+
+-- ========================================================
+-- PART 2: ATOMIC SPAMMER Rayfield GUI (Movable Panel)
+-- ========================================================
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local generalChannel = TextChatService.ChatVersion == Enum.ChatVersion.TextChatService
+    and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+
+local sayMessageEvent = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+    and ReplicatedStorage.DefaultChatSystemChatEvents:FindFirstChild("SayMessageRequest")
+
+local Window = Rayfield:CreateWindow({
+   Name = "⚡ ATOMIC SPAMMER V4 ⚡",
+   LoadingTitle = "ATOMIC SPAMMER V4",
+   LoadingSubtitle = "by ATOMIC_adi",
+   ConfigurationSaving = { Enabled = false }
+})
+
+local Tab = Window:CreateTab("Main Controls", 4483345998)
+
+local running = false
+local generation = 0
+local haterList = {"HATER 1", "HATER 2", "HATER 3", "HATER 4"}
+local haterIndex = 1
+local speed = 0.8
+
+local messageCount = 0
+local borderMode = 1 -- 4 borders will automatically rotate
+
+-- 100% chat-safe words list
+local words = {
+    "LIGHTNING", "THUNDERSTORM", "OVERLORD", "DOMINATOR", "SPECTRE", "APOCALYPSE", "IMPERATOR",
+    "ANNIHILATOR", "JUGGERNAUT", "DESTRUCTOR", "IMMORTAL", "LEVIATHAN", "BERSERKER",
+    "TITANIC", "PHANTOM", "SHADOWSTRIKER", "NIGHTMARE", "TEMPEST", "VORTEX", "ECLIPSE",
+    "HYPERION", "CELESTIAL", "INFINITE", "ABSOLUTE", "ULTIMATE", "SUPREME", "INVINCIBLE",
+    "RAGNAROK", "SOLARSTORM", "GALACTIC", "SUPERNOVA", "AVALANCHE", "HURRICANE",
+    "BLIZZARD", "TYPHOON", "COLOSSUS", "EXECUTIONER", "WARLORD", "COMMANDER", "GENESIS",
+    "SINGULARITY", "OBLIVION", "EVERLASTING", "MONUMENTAL", "VANGUARD", "SENTINEL",
+    "SOVEREIGN", "MONARCH", "EMPEROR", "POWERHOUSE", "ARMAGEDDON", "DEVASTATOR",
+    "TERMINATOR", "PREDATOR", "DRAGONLORD", "BEHEMOTH", "KRAKEN", "DREADNOUGHT"
+}
+
+-- Dynamic words used at the end
+local tractorWords = {
+    "SYSTEM", "MATRIX", "NETWORK", "ENGINE", "PROTOCOL", "FIREWALL", "TERMINAL",
+    "CORE", "GATEWAY", "GRID", "SYNAPSE", "ORBIT", "CYBER", "PULSE", "NEXUS"
+}
+
+local function sendChatMessage(msg)
+    pcall(function()
+        if generalChannel then
+            generalChannel:SendAsync(msg)
+        elseif sayMessageEvent then
+            sayMessageEvent:FireServer(msg, "All")
+        end
+    end)
+end
+
+local function getRandomWord()
+    return words[math.random(1, #words)]
+end
+
+local function getRandomTractorWord()
+    return tractorWords[math.random(1, #tractorWords)]
+end
+
+local function makeMessage()
+    local border = ""
+    
+    -- 4 final borders
+    if borderMode == 1 then
+        border = string.rep("/////===", 10)
+    elseif borderMode == 2 then
+        border = string.rep("~~~~~===", 10)
+    elseif borderMode == 3 then
+        border = string.rep("@_-", 30)
+    else
+        border = string.rep("/////+++", 10)
+    end
+    
+    local w1 = getRandomWord()
+    local w2 = getRandomWord()
+    local w3 = getRandomWord()
+    local w4 = getRandomWord()
+    local t1 = getRandomTractorWord()
+    
+    -- Create base message
+    local fullMsg = string.format(
+        "%s\n[⚡ %s] TMX ME %s %s ROKET BOOM %s %s TRACTOR %s [ATOMIC ON TOP 👑]",
+        border,
+        cleanName,
+        w1,
+        w2,
+        w3,
+        w4,
+        t1
+    )
+    
+    -- Roblox chat limit check
+    -- If the message gets too long, remove one word
+    if #fullMsg > 185 then
+        fullMsg = string.format(
+            "%s\n[⚡ %s] TMX ME %s %s ROKET BOOM %s %s %s [ATOMIC ON TOP 👑]",
+            border,
+            cleanName,
+            w1,
+            w2,
+            w3,
+            w4,
+            t1
+        )
+    end
+    
+    return fullMsg
+end
+
+-- Update name and index
+local function buildFinalMsg()
+    local border = ""
+
+    if borderMode == 1 then
+        border = string.rep("/////===", 10)
+    elseif borderMode == 2 then
+        border = string.rep("~~~~~===", 10)
+    elseif borderMode == 3 then
+        border = string.rep("@_-", 30)
+    else
+        border = string.rep("/////+++", 10)
+    end
+    
+    local w1 = getRandomWord()
+    local w2 = getRandomWord()
+    local w3 = getRandomWord()
+    local w4 = getRandomWord()
+    local t1 = getRandomTractorWord()
+    
+    local currentHater = haterList[haterIndex]
+
+    if not currentHater or currentHater == "" then
+        currentHater = "HATER 1"
+    end
+    
+    haterIndex = (haterIndex % #haterList) + 1
+    local cleanName = string.upper(currentHater)
+    
+    local msg = string.format(
+        "%s\n[⚡ %s] TMX ME %s %s ROKET BOOM %s %s TRACTOR %s [ATOMIC_adi ON TOP 👑]",
+        border,
+        cleanName,
+        w1,
+        w2,
+        w3,
+        w4,
+        t1
+    )
+    
+    -- Safety check for message length
+    if #msg > 185 then
+        msg = string.format(
+            "%s\n[⚡ %s] TMX ME %s %s ROKET BOOM %s %s %s [ATOMIC_adi ON TOP 👑]",
+            border,
+            cleanName,
+            w1,
+            w2,
+            w3,
+            w4,
+            t1
+        )
+    end
+    
+    return msg
+end
+
+Tab:CreateLabel("⚡ ATOMIC SPAMMER V4 ⚡")
+Tab:CreateLabel("👑 MAIN OWNER: adi")
+Tab:CreateLabel("🔥 CREATOR: adi")
+
+Tab:CreateInput({
+   Name = "HATER 1 Name",
+   PlaceholderText = "Enter Name",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Value)
+       haterList[1] = Value ~= "" and Value or "HATER 1"
+   end,
+})
+
+Tab:CreateInput({
+   Name = "HATER 2 Name",
+   PlaceholderText = "Enter Name",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Value)
+       haterList[2] = Value ~= "" and Value or "HATER 2"
+   end,
+})
+
+Tab:CreateInput({
+   Name = "HATER 3 Name",
+   PlaceholderText = "Enter Name",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Value)
+       haterList[3] = Value ~= "" and Value or "HATER 3"
+   end,
+})
+
+Tab:CreateInput({
+   Name = "HATER 4 Name",
+   PlaceholderText = "Enter Name",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Value)
+       haterList[4] = Value ~= "" and Value or "HATER 4"
+   end,
+})
+
+Tab:CreateSlider({
+   Name = "Speed Slider (Seconds)",
+   Range = {0.01, 4.0},
+   Increment = 0.01,
+   Suffix = "sec",
+   CurrentValue = 0.8,
+   Flag = "SpeedSlider",
+   Callback = function(Value)
+       speed = Value
+   end,
+})
+
+local preview = Tab:CreateLabel("STATUS: READY")
+
+Tab:CreateToggle({
+   Name = "START / STOP SPAMMER",
+   CurrentValue = false,
+   Flag = "SpammerToggle",
+   Callback = function(Value)
+        running = Value
+        generation = generation + 1
+        local currentGeneration = generation
+        messageCount = 0
+        borderMode = 1
+        
+        if not running then
+            preview:Set("STATUS: STOPPED")
+            return
+        end
+        
+        task.spawn(function()
+            while running and currentGeneration == generation do
+                local msg = buildFinalMsg()
+                preview:Set(msg)
+                sendChatMessage(msg)
+                
+                messageCount = messageCount + 1
+                
+                -- After 8 messages, cooldown for 1.5 seconds
+                -- and switch to the next border
+                if messageCount >= 8 then
+                    messageCount = 0
+                    borderMode = (borderMode % 4) + 1
+                    preview:Set("RESTING FOR 1.5 SECONDS...")
+                    task.wait(1.5)
+                else
+                    task.wait(speed)
+                end
+            end
+        end)
+   end,
+})
+
+Tab:CreateButton({
+   Name = "Preview Message",
+   Callback = function()
+       preview:Set(buildFinalMsg())
+   end,
+})
